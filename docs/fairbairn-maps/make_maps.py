@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Redraw the three Fairbairns coxes'-notes maps as clean SVGs.
+"""Redraw the Fairbairns coxes'-notes maps as clean SVGs (start: all divisions and Friday Div 3;
+finish: Thursday, Friday Divs 1-2, Friday Div 3).
 River geometry = centrelines traced from the original PDF images (center.json).
 All annotation coordinates below are in the ORIGINAL image's pixel space."""
 import json, math, os  # run: python3 docs/fairbairn-maps/make_maps.py
@@ -98,6 +99,10 @@ class Map:
         q = self.T(oq); i = self.near(q); p, t, n = self.frame(i); sd = self.side(q)
         dist = self.rw / 2 + r + 3
         self.markers.append([p[0] + n[0] * dist * sd, p[1] + n[1] * dist * sd, num, n, sd, r])
+    def marker_on(self, oq, num, sd, r=12.5):  # like marker(), but on a fixed side of the river
+        q = self.T(oq); i = self.near(q); p, t, n = self.frame(i)
+        dist = self.rw / 2 + r + 3
+        self.markers.append([p[0] + n[0] * dist * sd, p[1] + n[1] * dist * sd, num, n, sd, r])
     def building(self, oq, w, h, rot=0, fill="#D3CDC4", stroke="#8C857C"):
         x, y = self.T(oq); a = math.radians(rot); ca, sa = math.cos(a), math.sin(a)
         pts = [(x + ca*dx - sa*dy, y + sa*dx + ca*dy) for dx, dy in ((-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2))]
@@ -164,6 +169,8 @@ class Map:
                 out.append(f'<line x1="{x}" y1="{cy}" x2="{x+30}" y2="{cy}" stroke="{CRIM}" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>')
             elif kind == "timing":
                 out.append(f'<line x1="{x}" y1="{cy}" x2="{x+30}" y2="{cy}" stroke="{CRIM}" stroke-width="4" stroke-linecap="round"/>')
+            elif kind == "limit":
+                out.append(f'<line x1="{x}" y1="{cy}" x2="{x+30}" y2="{cy}" stroke="{ORNG}" stroke-width="4" stroke-linecap="round"/>')
             elif kind == "rolling":
                 out.append(f'<line x1="{x}" y1="{cy}" x2="{x+30}" y2="{cy}" stroke="{NAVY}" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>')
             elif kind == "bridge":
@@ -197,46 +204,64 @@ class Map:
         print("wrote", fname, f"{self.W:.0f}x{self.H:.0f}")
 
 # ======================= MAP 1: START MARSHALLING ==========================
-m = Map("m1", 1.0, 32, "Start marshalling & circulation",
-        "Jesus Lock to Jesus College Boathouse · waiting positions shown by start number")
-S_SOUTH = m.side(m.T((821, 279)))   # Fort St George side (crew 1)
-S_NORTH = -S_SOUTH                  # boathouse side
-m.across((210, 118), "#2E6B3F", width=5, ext=9)                      # Jesus Lock
-m.across((555, 62), INK, width=3.5, ext=9, double=True)              # Victoria Ave road bridge
-m.across((733, 160), "#7A4A2A", width=3.5, ext=9, double=True)       # Fort St George footbridge
-m.across((884, 330), NAVY, width=3, ext=14, dash="5 4")              # rolling start
-m.across((938, 347), CRIM, width=4, ext=14)                          # timing starts
-m.loop((292, 92), S_NORTH, True, NAVY, depth=46)                     # spin at Jesus Lock
-m.lane_arrows((300, 85), (866, 322), S_SOUTH, False, NAVY, every=98, avoid=[(555, 62), (733, 160)])
-m.lane_arrows((330, 75), (790, 215), S_NORTH, True, NAVY, every=98, avoid=[(555, 62), (733, 160)])
-for xy, num in [((821, 279), 1), ((759, 201), 5), ((661, 124), 10), ((576, 87), 15), ((460, 67), 20), ((338, 95), 25),
-                ((355, 50), 30), ((477, 37), 35), ((581, 57), 40), ((693, 111), 45)]:
-    m.marker(xy, num)
-m.building((622, 50), 28, 20, -20); m.building((723, 118), 20, 15, 25); m.building((697, 162), 20, 14, 30)
-m.building((833, 229), 26, 28, 25); m.building((900, 300), 20, 16, 25)
-m.building((941, 314), 26, 22, 25, fill=CRIM, stroke="#5E0B10")
-m.label((150, 126), "Jesus Lock")
-m.label((566, 18), "Victoria Avenue\nRoad Bridge", size=13.5)
-m.label((642, 46), "Queens’ / Magdalene", size=12.5, weight=500, anchor="start", push=False)
-m.label((736, 110), "Peterhouse", size=12.5, weight=500, anchor="start", push=False)
-m.label((772, 132), "Fort St George\nFootbridge", size=13.5, anchor="start")
-m.label((683, 186), "Fort St George", size=12.5, weight=500, anchor="end", push=False)
-m.label((852, 234), "CRA / 99s", size=12.5, weight=500, anchor="start", push=False)
-m.label((884, 296), "Goldie", size=12.5, weight=500, anchor="end", push=False)
-m.label((960, 246), "Jesus College\nBoathouse", size=14, color=CRIM, weight=800)
-m.leader((960, 274), (946, 300), CRIM)
-m.label((872, 374), "Rolling start", size=13, color=NAVY, weight=700, anchor="end")
-m.label((968, 320), "Timing starts (JCBC flagpole)", size=13, color=CRIM, weight=700, anchor="start")
-m.label((205, 44), "Boathouse side · crews point upstream", size=13, color=SOFT, weight=500, italic=True)
-m.label((470, 160), "Fort St George side · crews point downstream", size=13, color=SOFT, weight=500, italic=True)
-m.label((1140, 424), "Downstream to the course →", size=12.5, color=SOFT, weight=500, italic=True, anchor="end")
-m.svg([("marker", "Waiting position (start number)"), ("navy", "Circulation direction"),
-       ("uturn", "Spin at Jesus Lock"), ("rolling", "Rolling start"), ("timing", "Timing starts"),
-       ("bridge", "Bridge")], "start-marshalling.svg")
+# Coordinates: original start_marshalling.png divided by 1.2 (Friday Div 3 panel: y - 516 first).
+def start_map(title, sub, markers, fname, div3=False):
+    m = Map("m1", 1.0, 32, title, sub)
+    S_SOUTH = m.side(m.T((821, 279)))   # Fort St George side (crew 1)
+    S_NORTH = -S_SOUTH                  # boathouse side
+    m.across((210, 118), "#2E6B3F", width=5, ext=9)                      # Jesus Lock
+    m.across((555, 62), INK, width=3.5, ext=9, double=True)              # Victoria Ave road bridge
+    m.across((733, 160), "#7A4A2A", width=3.5, ext=9, double=True)       # Fort St George footbridge
+    m.across((884, 330), NAVY, width=3, ext=14, dash="5 4")              # rolling start
+    m.across((938, 347), CRIM, width=4, ext=14)                          # timing starts
+    m.loop((292, 92), S_NORTH, True, NAVY, depth=46)                     # spin at Jesus Lock
+    m.lane_arrows((300, 85), (866, 322), S_SOUTH, False, NAVY, every=98, avoid=[(555, 62), (733, 160)])
+    m.lane_arrows((330, 75), (790, 215), S_NORTH, True, NAVY, every=98, avoid=[(555, 62), (733, 160)])
+    for xy, num in markers:
+        m.marker(xy, num)
+    m.building((622, 50), 28, 20, -20); m.building((723, 118), 20, 15, 25); m.building((697, 162), 20, 14, 30)
+    m.building((833, 229), 26, 28, 25); m.building((900, 300), 20, 16, 25)
+    m.building((941, 314), 26, 22, 25, fill=CRIM, stroke="#5E0B10")
+    m.label((150, 126), "Jesus Lock")
+    m.label((566, 18), "Victoria Avenue\nRoad Bridge", size=13.5)
+    m.label((642, 46), "Queens’ / Magdalene", size=12.5, weight=500, anchor="start", push=False)
+    m.label((736, 110), "Peterhouse", size=12.5, weight=500, anchor="start", push=False)
+    m.label((830, 140) if div3 else (772, 132), "Fort St George\nFootbridge", size=13.5, anchor="start")
+    m.label((683, 186), "Fort St George", size=12.5, weight=500, anchor="end", push=False)
+    m.label((852, 234), "CRA / 99s", size=12.5, weight=500, anchor="start", push=False)
+    m.label((884, 296), "Goldie", size=12.5, weight=500, anchor="end", push=False)
+    m.label((960, 246), "Jesus College\nBoathouse", size=14, color=CRIM, weight=800)
+    m.leader((960, 274), (946, 300), CRIM)
+    m.label((872, 374), "Rolling start", size=13, color=NAVY, weight=700, anchor="end")
+    m.label((968, 320), "Timing starts (JCBC flagpole)", size=13, color=CRIM, weight=700, anchor="start")
+    m.label((205, 44), "Boathouse side · crews point upstream", size=13, color=SOFT, weight=500, italic=True)
+    m.label((470, 160), "Fort St George side · crews point downstream", size=13, color=SOFT, weight=500, italic=True)
+    m.label((1140, 424), "Downstream to the course →", size=12.5, color=SOFT, weight=500, italic=True, anchor="end")
+    leg = [("marker", "Waiting position (start number)"), ("navy", "Circulation direction"),
+           ("uturn", "Spin at Jesus Lock"), ("rolling", "Rolling start"), ("timing", "Timing starts"),
+           ("bridge", "Bridge")]
+    if div3:
+        m.across((587, 74), ORNG, width=4, ext=12)                       # 8s / 4s dividing point
+        m.label((420, 214), "VIIIs (46-70) wait upstream of this point,\nIVs (1-45) downstream", size=13, color=ORNG, weight=800, anchor="start", push=False)
+        m.leader((560, 199), (590, 96), ORNG)
+        leg.insert(5, ("limit", "VIIIs upstream, IVs downstream"))
+    m.svg(leg, fname)
+
+start_map("Start marshalling & circulation",
+          "All divisions except Friday Div 3 · Jesus Lock to Jesus College Boathouse · waiting positions by start number",
+          [((821, 279), 1), ((759, 201), 5), ((661, 124), 10), ((576, 87), 15), ((460, 67), 20), ((338, 95), 25),
+           ((355, 50), 30), ((477, 37), 35), ((581, 57), 40), ((693, 111), 45), ((783, 181), 50), ((848, 268), 55)],
+          "start-marshalling.svg")
+start_map("Start marshalling: Friday Div 3",
+          "Senior IVs (1-45) and Alumni VIIIs (46-70) · waiting positions by start number",
+          [((815, 278), 1), ((770, 232), 5), ((735, 177), 10), ((682, 138), 15), ((627, 115), 20), ((643, 80), 25),
+           ((702, 113), 30), ((760, 152), 35), ((795, 207), 40), ((842, 257), 45),
+           ((572, 83), 46), ((463, 70), 51), ((330, 93), 56), ((343, 47), 61), ((477, 30), 66), ((582, 48), 70)],
+          "start-marshalling-fri-div3.svg", div3=True)
 
 # ======================= MAP 2: PLOUGH REACH / NOVICE FINISH ===============
-m = Map("m2", 0.62, 26, "Finish: Long Reach to Grassy Corner",
-        "Novice VIII finish at the Railings · crews finishing here spin beyond Grassy Corner")
+m = Map("m2", 0.62, 26, "Finish: Thursday (Novice VIIIs)",
+        "Novice VIII finish at the Railings · spin beyond Grassy Corner, pull in along Plough Reach")
 S_RACE = m.side(m.T((1127, 732)))   # racing lane (from original racing arrow)
 S_BACK = -S_RACE
 m.across((255, 858), INK, width=5, ext=10)                                   # railway bridge
@@ -262,25 +287,55 @@ m.svg([("marker", "Pull-in position (start number), as directed by marshals"),
        ("orange", "After spinning, row back upstream"), ("finish", "Finish line")], "finish-long-reach.svg")
 
 # ======================= MAP 3: LITTLE BRIDGE / SENIOR VIII FINISH =========
-m = Map("m3", 0.8, 28, "Finish: Little Bridge",
-        "Senior VIII finish · spin just before Baits Bite Lock")
-S_BANK = m.side(m.T((40, 514)))     # bank where crews 1-20 pull in
+# Coordinates: finish_marshalling_FriDiv12.png (2026) divided by 0.875.
+m = Map("m3", 0.8, 28, "Finish: Friday Divs 1 & 2 (VIIIs)",
+        "Senior VIII finish at Little Bridge · spin at the sign before Baits Bite Lock")
+S_BANK = m.side(m.T((42, 522)))     # towpath side: all crews pull in here
 S_RACE = -S_BANK
 m.across((45, 784), INK, width=3.5, ext=10, double=True)                     # A14 bridge
 m.across((52, 595), CRIM, width=4.5, ext=16, dash="7 5")                     # senior finish
 m.across((402, 157), "#8C857C", width=6, ext=12)                              # Baits Bite lock gate
-m.loop((360, 182), S_RACE, False, ORNG, depth=26, dashed=True)               # spin zone
-m.lane_arrows((60, 610), (345, 195), S_RACE, False, NAVY, every=120)
-m.lane_arrows((70, 560), (335, 200), S_BANK, True, ORNG, every=120)
-for xy, num in [((40, 514), 1), ((62, 518), 21), ((151, 426), 45), ((162, 323), 10), ((186, 331), 30),
-                ((303, 251), 40), ((323, 148), 20)]:
-    m.marker(xy, num)
+m.loop((299, 223), S_RACE, False, ORNG, depth=26, dashed=True)               # spin zone, at the sign
+m.lane_arrows((60, 610), (290, 235), S_RACE, False, NAVY, every=120)
+m.lane_arrows((70, 560), (280, 240), S_BANK, True, ORNG, every=120)
+for xy, num in [((42, 522), 1), ((42, 522), 21), ((110, 393), 10), ((110, 393), 30),
+                ((224, 258), 20), ((224, 258), 40), ((224, 258), 45)]:
+    m.marker_on(xy, num, S_BANK)
 m.building((366, 80), 34, 28, 20)
 m.label((338, 34), "Baits Bite Lock", size=14, weight=700)
-m.label((398, 234), "Spin zone", size=14, color=ORNG, weight=800, anchor="start")
+m.label((330, 262), "Spin zone:\nspin at the sign", size=14, color=ORNG, weight=800, anchor="start")
+m.label((40, 150), "Crews double and triple park\nalong the towpath side", size=13.5, color=SOFT, weight=700, anchor="start")
 m.label((205, 618), "Senior VIII finish\nat Little Bridge", size=14.5, color=CRIM, weight=800)
 m.label((180, 795), "A14 motorway\nbridge", size=13.5)
 m.label((130, 905), "↓ Upstream: from First Post Corner", size=12, color=SOFT, weight=500, italic=True, anchor="start")
-m.svg([("marker", "Pull-in position (start number)"), ("navy", "Racing direction"),
+m.svg([("marker", "Pull-in position (start number), towpath side"), ("navy", "Racing direction"),
        ("spin", "Spin zone"), ("orange", "After spinning, row back upstream"), ("finish", "Finish line")],
       "finish-little-bridge.svg")
+
+# ======================= MAP 4: RED GRIND POST / FRIDAY DIV 3 FINISH ========
+# River geometry of map 2; features placed from finish_marshalling_FriDiv3.png (2026), a sketch.
+m = Map("m2", 0.62, 26, "Finish: Friday Div 3 (IVs & Alumni VIIIs)",
+        "Finish at the Red Grind Post, opposite The Plough · spin at Baits Bite Lock, pull in from Grassy Corner")
+S_RACE = m.side(m.T((1127, 732)))
+S_BACK = -S_RACE
+S_N = m.side(m.T((1452, 180)))      # north bank of First Post Reach (pull-in side)
+m.across((255, 858), INK, width=5, ext=10)                                   # railway bridge
+m.across((1492, 455), CRIM, width=4.5, ext=16, dash="7 5")                   # IV / alumni finish
+m.lane_arrows((420, 840), (1850, 10), S_RACE, False, NAVY, every=150, avoid=[(1492, 455)])
+m.lane_arrows((1460, 203), (1850, 10), -S_N, True, ORNG, every=150)
+for xy, num in [((1452, 190), 1), ((1632, 112), 10), ((1792, 44), 20)]:
+    m.marker_on(xy, num, S_N)
+m.building((1600, 425), 26, 18)
+m.label((1630, 432), "The Plough", size=14, weight=700, anchor="start", push=False)
+m.label((1320, 520), "IV & Alumni VIII finish\n(Red Grind Post)", size=14.5, color=CRIM, weight=800, anchor="end")
+m.label((280, 800), "Railway Bridge")
+m.label((1622, 690), "Ditton Corner", size=14.5, color=NAVY, weight=800)
+m.label((1378, 226), "Grassy Corner", size=14.5, color=NAVY, weight=800, anchor="end")
+m.label((1700, 190), "First Post Reach", size=13, color=SOFT, weight=500, italic=True)
+m.label((1830, 250), "Continue past First Post Corner\nto Baits Bite Lock and spin\nthere, then row back and\npull in from Grassy Corner", size=13.5, color=ORNG, weight=800, anchor="end", push=False)
+m.label((1700, 60), "First Post Corner", size=14.5, color=NAVY, weight=800, anchor="end")
+m.label((640, 772), "Long Reach", size=13, color=SOFT, weight=500, italic=True)
+m.label((30, 690), "← Upstream: from the start", size=12.5, color=SOFT, weight=500, italic=True, anchor="start")
+m.svg([("marker", "Pull-in position (start number)"), ("navy", "Racing direction: keep rowing to Baits Bite Lock"),
+       ("orange", "After spinning at Baits Bite Lock, row back"), ("finish", "Finish line")],
+      "finish-red-grind-fri-div3.svg")

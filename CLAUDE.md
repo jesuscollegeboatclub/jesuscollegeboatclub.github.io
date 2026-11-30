@@ -336,14 +336,24 @@ reads everything from the HTML, so no JS change is needed.
   `1xs39DHVZfXXJOEOrMZLyabf2m5da0KzSsv9Gj987Z3A`, linked from the hero ("Start Order" -> `#raceday`), a
   button under the provisional times in `#info`, and the first card in `#raceday` (eyebrow "Race day · 2026").
   The Results and Race Photos cards are still the 2025 links, labelled "2025": swap them when 2026's arrive.
-- `coxes-notes.html`: steering advice + the three redrawn maps (`images/fairbairns/*.svg`
-  with PNG downloads). In the Fairbairn Cup dropdown.
-- `maps/`: the webmaster's original map files (course map PDF, marshals map PNG,
-  start-marshalling PNG, two editable PPTX). Linked as cards from `fairbairns.html#maps`.
+- `coxes-notes.html` (updated 30 Nov 2026 from the Secretary's 2026 coxes' notes, briefing slides and maps):
+  steering advice, five redrawn maps in `#maps` (`images/fairbairns/*.svg` + PNG downloads) grouped "At the
+  start" (`start-marshalling` = all divisions except Friday Div 3, positions 1-55; `start-marshalling-fri-div3` =
+  IVs 1-45 downstream / Alumni VIIIs 46-70 upstream of a point below Victoria Ave bridge) and "At the finish"
+  (`finish-long-reach` = Thursday, spin beyond Grassy Corner, pull in on Plough Reach; `finish-little-bridge` =
+  Friday Divs 1-2, spin at the sign before Baits Bite Lock, double/triple park on the towpath side;
+  `finish-red-grind-fri-div3` = Friday Div 3, finish at the Red Grind Post, spin at Baits Bite Lock, pull in from
+  Grassy Corner along First Post Reach), plus `#briefing` ("Points from the briefing", from the 2026 coxes'
+  briefing slides). In the Fairbairn Cup dropdown.
+- `maps/`: the Secretary's original map files, linked as cards from `fairbairns.html#maps`: Friday course map PDF,
+  Thursday and Friday marshals/first-aid maps (`marshalling_map_thu.png`, `marshalling_map_fri.png`), start
+  marshalling (`start_marshalling.png`, both layouts), finish maps (`finish_marshalling_thu.png`,
+  `finish_marshalling_fri_div12.png`, `finish_marshalling_fri_div3.png`), two editable PPTX.
 - Redrawn maps: regenerate with `python3 docs/fairbairn-maps/make_maps.py` (river
   geometry in `river-centrelines.json`; all label/marker coordinates are at the bottom
-  of the script). Then re-export PNGs:
-  `convert -density 200 -background white -flatten X.svg X.png`.
+  of the script; map 1 = original start PNG / 1.2, map 3 = original Friday Div 1-2 finish PNG / 0.875,
+  map 2 = Thursday finish PNG (y + 14) / 0.578; map 4 reuses map 2's river). Then re-export PNGs at ~2x:
+  `rsvg-convert -z 2.083 -b white -o X.png X.svg` (or `convert -density 200 -background white -flatten X.svg X.png`).
 - Race PDFs live in `documents/`: 2026 rules and coxes' notes
   (`fairbairn-rules-and-regulations-2026.pdf`, `fairbairn-coxes-notes-2026.pdf`, made from the
   Fairbairns Secretary's .docx with LibreOffice; rules replaced 1 Nov 2026 by the Secretary's own PDF) and the
