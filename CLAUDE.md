@@ -332,8 +332,9 @@ reads everything from the HTML, so no JS change is needed.
   table), `#maps` (map cards), `#raceday`, `#rules` (rules, safety plan, coxes' notes as
   `details.doc` summaries + PDF downloads). Dates and times are for a specific year
   and **must be updated each autumn**.
-- 2026 start order (provisional, from the Fairbairns Secretary, added 25 Nov 2026): Google Sheet
-  `1xs39DHVZfXXJOEOrMZLyabf2m5da0KzSsv9Gj987Z3A`, linked from the hero ("Start Order" -> `#raceday`), a
+- 2026 start order: FINAL since 1 Dec 2026, Google Sheet `18D5Qan2HCG18lNwwyPrnowx5CnYO42t47V84JQ9j4Nk`
+  (replaced the provisional sheet `1xs39DHVZfXXJOEOrMZLyabf2m5da0KzSsv9Gj987Z3A`; the times panel is now headed
+  "Division Times"), linked from the hero ("Start Order" -> `#raceday`), a
   button under the provisional times in `#info`, and the first card in `#raceday` (eyebrow "Race day · 2026").
   The Results and Race Photos cards are still the 2025 links, labelled "2025": swap them when 2026's arrive.
 - `coxes-notes.html` (updated 30 Nov 2026 from the Secretary's 2026 coxes' notes, briefing slides and maps):
