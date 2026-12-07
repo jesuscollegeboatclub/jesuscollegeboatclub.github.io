@@ -33,7 +33,13 @@ var STOCK = {
   "Novice T-shirt · Black (M)": 30,
   "Novice T-shirt · Black (L)": 26,
   "Novice T-shirt · Black (XL)": 5,
-  "Novice T-shirt · Black (2XL)": 0
+  "Novice T-shirt · Black (2XL)": 0,
+  // Fairbairns top: only these were left on 7 Dec 2026 (no L)
+  "Fairbairns Top · Navy (XS)": 11,
+  "Fairbairns Top · Navy (S)": 8,
+  "Fairbairns Top · Navy (M)": 18,
+  "Fairbairns Top · Navy (XL)": 1,
+  "Fairbairns Top · Navy (XXL)": 5
 };
 
 // GET <web app URL>  ->  { ok: true, remaining: { "<item name>": n, ... } }
