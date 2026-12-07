@@ -35,12 +35,19 @@ var STOCK = {
   "Novice T-shirt · Black (XL)": 5,
   "Novice T-shirt · Black (2XL)": 0,
   // Fairbairns top: only these were left on 7 Dec 2026 (no L)
-  "Fairbairns Top · Navy (XS)": 11,
-  "Fairbairns Top · Navy (S)": 8,
-  "Fairbairns Top · Navy (M)": 18,
-  "Fairbairns Top · Navy (XL)": 1,
-  "Fairbairns Top · Navy (XXL)": 5
+  "Fairbairns Top · Black (XS)": 11,
+  "Fairbairns Top · Black (S)": 8,
+  "Fairbairns Top · Black (M)": 18,
+  "Fairbairns Top · Black (XL)": 1,
+  "Fairbairns Top · Black (XXL)": 5
 };
+// Old item names counted as the current ones (the Fairbairns top was briefly listed as "Navy").
+var STOCK_ALIASES = { "Fairbairns Top · Navy (": "Fairbairns Top · Black (" };
+function stockName(n) {
+  n = String(n);
+  for (var a in STOCK_ALIASES) if (n.indexOf(a) === 0) return STOCK_ALIASES[a] + n.slice(a.length);
+  return n;
+}
 
 // GET <web app URL>  ->  { ok: true, remaining: { "<item name>": n, ... } }
 function doGet(e) {
@@ -88,7 +95,8 @@ function soldCounts(sh) {
     if (/CANCEL|DROP|REFUND|SOLD OUT/i.test(String(r[3]))) return;
     String(r[0]).split("; ").forEach(function (part) {
       var m = part.match(/^(\d+) x (.+)$/);
-      if (m && STOCK.hasOwnProperty(m[2])) sold[m[2]] = (sold[m[2]] || 0) + Number(m[1]);
+      var nm = m ? stockName(m[2]) : "";
+      if (m && STOCK.hasOwnProperty(nm)) sold[nm] = (sold[nm] || 0) + Number(m[1]);
     });
   });
   return sold;
@@ -104,7 +112,8 @@ function remainingStock(sh) {
 function shortfall(order, left) {
   var want = {};
   (order.items || []).forEach(function (i) {
-    if (STOCK.hasOwnProperty(i.name)) want[i.name] = (want[i.name] || 0) + Number(i.qty);
+    var nm = stockName(i.name);
+    if (STOCK.hasOwnProperty(nm)) want[nm] = (want[nm] || 0) + Number(i.qty);
   });
   return Object.keys(want).filter(function (k) { return want[k] > left[k]; })
     .map(function (k) { return { name: k, wanted: want[k], left: left[k] }; });

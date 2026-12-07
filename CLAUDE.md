@@ -173,10 +173,10 @@ and the active states, then add the link to every page's nav/footer.
   and back, from the supplier mock-up `unisuit.png`) and `unisuit-embroidery.jpg` (photo of the embroidered crest);
   flip button "View embroidery". Highlighted by a `.mo-warn` box and the member pop-up.
 - **Fairbairns Top** (`merch.html#fairbairns-top`, added 7 Dec 2026, open to everyone): **£25, usually £45,
-  subsidised by the club** (webmaster's facts). Navy long-sleeved top, red stripes down the arms, crest on the chest;
+  subsidised by the club** (webmaster's facts). Black long-sleeved top, red stripes down the arms, crest on the chest;
   about 45% cotton, so a highlighted `.mo-warn` box says it is not for outings or sport (holds sweat, cools you
   down), wear it as a thin layer before/after outings. Leftover stock only, in `STOCK`: XS 11, S 8, M 18, XL 1,
-  XXL 5 (no L, so no L option). Item names "Fairbairns Top · Navy (<size>)". Photos `images/shop/fairbairns-top-crew.jpg`
+  XXL 5 (no L, so no L option). Item names "Fairbairns Top · Black (<size>)" (briefly listed as Navy on 7 Dec; `STOCK_ALIASES`/`stockName()` in the script count any "Navy" orders as Black). Photos `images/shop/fairbairns-top-crew.jpg`
   (close crop) and `-photo.jpg` (whole print), cut from the webmaster's phone photo of a printed crew photo
   (IMG_9950.HEIC, decoded by hand: no HEIC decoder in the sandboxes). The "£45" strike-through sits outside
   `.pprice`, so the basket reads £25. Section order: unisuit (paper2), Fairbairns top (paper), novice T-shirt
