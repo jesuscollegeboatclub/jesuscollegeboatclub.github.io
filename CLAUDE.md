@@ -346,7 +346,8 @@ reads everything from the HTML, so no JS change is needed.
   "Division Times"), linked from the hero ("Start Order" -> `#raceday`), a
   button under the provisional times in `#info`, and the first card in `#raceday` (eyebrow "Race day · 2026").
   Results card = 2026 results sheet `1q5a_mgcUB0SxxzUMjHc6_6cLVO_bycxc47kAP4MqsOg` (Fairbairns Secretary, provisional,
-  filled in division by division; just the link, no results on the page). Race Photos card is still 2025.
+  filled in division by division; just the link, no results on the page). Race Photos card = 2026 photos folder
+  `1jpLxoRNJatClWEEEqEHQADBT_E0hZP5A` (Fairbairns Secretary, shared by link; added 10 Dec 2026, replaced 2025).
 - `coxes-notes.html` (updated 30 Nov 2026 from the Secretary's 2026 coxes' notes, briefing slides and maps):
   steering advice, five redrawn maps in `#maps` (`images/fairbairns/*.svg` + PNG downloads) grouped "At the
   start" (`start-marshalling` = all divisions except Friday Div 3, positions 1-55; `start-marshalling-fri-div3` =
